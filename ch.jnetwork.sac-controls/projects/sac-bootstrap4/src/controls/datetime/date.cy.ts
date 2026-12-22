@@ -295,6 +295,100 @@ describe('SacDateComponent', () => {
         cy.get('@valueSpy').should('not.be.called');
     });
 
+    it('should reset date via backspace', () => {
+        cy.mount(
+            `<form>
+                <sac-date name="field" [label]="label" [ngModel]="value" (ngModelChange)="valueChange.emit($event)">
+                </sac-date>
+            </form>`,
+            {
+                declarations: [SacFormDirective],
+                imports: [
+                    FormsModule,
+                    SACBootstrap4DateTimeModule,
+                    SACBootstrap4LayoutModule,
+                    SACCommonUtliltiesModule,
+                ],
+                componentProperties: {
+                    label: 'My Label',
+                    value: new Date(2025, 12 - 1, 5), // Month is Index and not Month Value
+                    valueChange: createOutputSpy('valueSpy'),
+                },
+            }
+        );
+        const _now = new Date();
+        cy.get('input').should('have.value', '05.12.2025');
+
+        cy.resetSpy('@valueSpy');
+
+        cy.get('input').type(
+            '{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}'
+        );
+        cy.get('input').should('have.value', '__.__.____');
+        cy.get('input').shouldBeValid();
+
+        cy.get('@valueSpy').then((spy: any) => {
+            const calls = spy.getCalls ? spy.getCalls() : spy.calls && spy.calls.all ? spy.calls.all() : [];
+            const nullCount = calls.filter((c: any) => c.args && c.args.length > 0 && c.args[0] === null).length;
+            const dateCount = calls.filter((c: any) => {
+                const a = c.args && c.args.length > 0 ? c.args[0] : undefined;
+                return (
+                    a instanceof Date &&
+                    a.getTime() === new Date(_now.getFullYear(), _now.getMonth(), _now.getDate()).getTime()
+                );
+            }).length;
+
+            expect(nullCount).to.equal(8);
+            expect(dateCount).to.equal(0);
+        });
+    });
+
+    it('should be invalid with invalid date', () => {
+        cy.mount(
+            `<form>
+                <sac-date name="field" [label]="label" [ngModel]="value" (ngModelChange)="valueChange.emit($event)">
+                </sac-date>
+            </form>`,
+            {
+                declarations: [SacFormDirective],
+                imports: [
+                    FormsModule,
+                    SACBootstrap4DateTimeModule,
+                    SACBootstrap4LayoutModule,
+                    SACCommonUtliltiesModule,
+                ],
+                componentProperties: {
+                    label: 'My Label',
+                    value: null, // Month is Index and not Month Value
+                    valueChange: createOutputSpy('valueSpy'),
+                },
+            }
+        );
+        const _now = new Date();
+        cy.get('input').should('have.value', '__.__.____');
+
+        cy.resetSpy('@valueSpy');
+
+        cy.get('input').type('31.11.2000');
+        cy.get('input').should('have.value', '31.11.2000');
+        cy.get('input').shouldBeInvalid();
+
+        cy.get('@valueSpy').then((spy: any) => {
+            const calls = spy.getCalls ? spy.getCalls() : spy.calls && spy.calls.all ? spy.calls.all() : [];
+            const nullCount = calls.filter((c: any) => c.args && c.args.length > 0 && c.args[0] === null).length;
+            const dateCount = calls.filter((c: any) => {
+                const a = c.args && c.args.length > 0 ? c.args[0] : undefined;
+                return (
+                    a instanceof Date &&
+                    a.getTime() === new Date(_now.getFullYear(), _now.getMonth(), _now.getDate()).getTime()
+                );
+            }).length;
+
+            expect(nullCount).to.equal(8);
+            expect(dateCount).to.equal(0);
+        });
+    });
+
     it('should reset date via selector', () => {
         cy.mount(
             `<form>

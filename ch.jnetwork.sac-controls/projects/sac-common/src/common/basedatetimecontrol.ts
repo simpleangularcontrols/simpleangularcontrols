@@ -322,7 +322,7 @@ export abstract class SacBaseDateTimeControl extends SacBaseModelControl<Date> i
         }
 
         // Check to Invalid Date when Date is complete entered
-        if (c.value === null && this.valuestring.indexOf('_') < 0) {
+        if (c.value === null && this.valuestring !== null && this.valuestring.indexOf('_') < 0) {
             let date: moment_.Moment = this.moment(this.valuestring, [this.GetDateTimeFormatString()], true);
             date = this.ModifyParsedDateTimeValue(date).utc();
 

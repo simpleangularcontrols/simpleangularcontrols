@@ -5,9 +5,9 @@ name: Run Build
 
 on:
   push:
-    branches: ['angular/*', 'ng*/*']
+    branches: ["angular/*", "ng*/*"]
   pull_request:
-    branches: ['angular/*']
+    branches: ["angular/*"]
 
 jobs:
   build:
@@ -21,6 +21,9 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5
 
       - name: Build Lib
         run: dotnet run --project build/Build.csproj --target=build

@@ -81,6 +81,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Setup mise
+        uses: jdx/mise-action@v5
+        with:
+          working_directory: ch.jnetwork.sac-controls
+
       - name: Configure .npmrc with token
         run: echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" > ~/.npmrc
         env:

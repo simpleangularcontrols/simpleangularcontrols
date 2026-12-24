@@ -292,6 +292,88 @@ describe('SacTimeComponent', () => {
         cy.get('@valueSpy').should('not.be.called');
     });
 
+    it('should reset date via backspace', () => {
+        cy.mount(
+            `<form>
+                <sac-time name="field" [label]="label" [ngModel]="value" (ngModelChange)="valueChange.emit($event)">
+                </sac-time>
+            </form>`,
+            {
+                imports: [FormsModule, SacFormDirective, SacTimeComponent, SACBootstrap4LayoutModule],
+                componentProperties: {
+                    label: 'My Label',
+                    value: new Date(0, 0, 1, 14, 33), // Month is Index and not Month Value
+                    valueChange: createOutputSpy('valueSpy'),
+                },
+            }
+        );
+        const _now = new Date();
+        cy.get('input').should('have.value', '14:33');
+
+        cy.resetSpy('@valueSpy');
+
+        cy.get('input').type('{backspace}{backspace}{backspace}{backspace}{backspace}');
+        cy.get('input').should('have.value', '__:__');
+        cy.get('input').shouldBeValid();
+
+        cy.get('@valueSpy').then((spy: any) => {
+            const calls = spy.getCalls ? spy.getCalls() : spy.calls && spy.calls.all ? spy.calls.all() : [];
+            const nullCount = calls.filter((c: any) => c.args && c.args.length > 0 && c.args[0] === null).length;
+            const dateCount = calls.filter((c: any) => {
+                const a = c.args && c.args.length > 0 ? c.args[0] : undefined;
+                return (
+                    a instanceof Date &&
+                    a.getTime() === new Date(_now.getFullYear(), _now.getMonth(), _now.getDate()).getTime()
+                );
+            }).length;
+
+            // imask 7.6 emits ngModelChange per removed character, exact count depends on imask version
+            expect(nullCount).to.equal(5);
+            expect(dateCount).to.equal(0);
+        });
+    });
+
+    it('should be invalid with invalid date', () => {
+        cy.mount(
+            `<form>
+                <sac-time name="field" [label]="label" [ngModel]="value" (ngModelChange)="valueChange.emit($event)">
+                </sac-time>
+            </form>`,
+            {
+                imports: [FormsModule, SacFormDirective, SacTimeComponent, SACBootstrap4LayoutModule],
+                componentProperties: {
+                    label: 'My Label',
+                    value: null, // Month is Index and not Month Value
+                    valueChange: createOutputSpy('valueSpy'),
+                },
+            }
+        );
+        const _now = new Date();
+        cy.get('input').should('have.value', '__:__');
+
+        cy.resetSpy('@valueSpy');
+
+        // imask 7.6 autofixes hours > 23 (e.g. 25 -> 23), so an incomplete time is used as invalid input
+        cy.get('input').type('200');
+        cy.get('input').should('have.value', '20:0_');
+        cy.get('input').shouldBeInvalid();
+
+        cy.get('@valueSpy').then((spy: any) => {
+            const calls = spy.getCalls ? spy.getCalls() : spy.calls && spy.calls.all ? spy.calls.all() : [];
+            const nullCount = calls.filter((c: any) => c.args && c.args.length > 0 && c.args[0] === null).length;
+            const dateCount = calls.filter((c: any) => {
+                const a = c.args && c.args.length > 0 ? c.args[0] : undefined;
+                return (
+                    a instanceof Date &&
+                    a.getTime() === new Date(_now.getFullYear(), _now.getMonth(), _now.getDate()).getTime()
+                );
+            }).length;
+
+            expect(nullCount).to.be.greaterThan(0);
+            expect(dateCount).to.equal(0);
+        });
+    });
+
     it('should reset time via selector', () => {
         cy.mount(
             `<form>

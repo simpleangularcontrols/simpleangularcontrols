@@ -309,7 +309,7 @@ export abstract class SacBaseDateTimeControl extends SacBaseModelControl<Date> i
     public validateData(c: AbstractControl): ValidationErrors | null {
         let error: ValidationErrors | null = null;
 
-        if (this.valuestring !== null && this.valuestring.indexOf('_') >= 0) {
+        if (this.valuestring !== null && this.valuestring.indexOf('_') >= 0 && this.iMask.maskRef?.unmaskedValue) {
             error = CreateValidationError(
                 'invalidtype',
                 this.validationmessagedatetimeformat,
@@ -318,6 +318,20 @@ export abstract class SacBaseDateTimeControl extends SacBaseModelControl<Date> i
 
             if (error) {
                 return error;
+            }
+        }
+
+        // Check to Invalid Date when Date is complete entered
+        if (c.value === null && this.valuestring !== null && this.valuestring.indexOf('_') < 0) {
+            let date: moment_.Moment = this.moment(this.valuestring, [this.GetDateTimeFormatString()], true);
+            date = this.ModifyParsedDateTimeValue(date).utc();
+
+            if (!date.isValid()) {
+                return CreateValidationError(
+                    'invalidtype',
+                    this.validationmessagedatetimeformat,
+                    this.validationmessagedatetimeformatsummary
+                );
             }
         }
 

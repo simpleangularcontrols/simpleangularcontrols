@@ -332,7 +332,7 @@ describe('SacDateComponent', () => {
             }).length;
 
             // imask 7.6 emits ngModelChange per removed character, exact count depends on imask version
-            expect(nullCount).to.be.greaterThan(0);
+            expect(nullCount).to.equal(10);
             expect(dateCount).to.equal(0);
         });
     });

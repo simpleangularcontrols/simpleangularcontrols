@@ -5,9 +5,9 @@ name: Run Cypress Tests
 
 on:
   push:
-    branches: ['angular/*']
+    branches: ["angular/*"]
   pull_request:
-    branches: ['angular/*']
+    branches: ["angular/*"]
 
 # Sets permissions of the GITHUB_TOKEN to allow create comments
 permissions:
@@ -27,6 +27,9 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5
 
       - name: Test
         run: dotnet run --project build/Build.csproj --target=test

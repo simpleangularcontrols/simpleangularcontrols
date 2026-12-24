@@ -299,13 +299,7 @@ describe('SacTimeComponent', () => {
                 </sac-time>
             </form>`,
             {
-                declarations: [SacFormDirective],
-                imports: [
-                    FormsModule,
-                    SACBootstrap4DateTimeModule,
-                    SACBootstrap4LayoutModule,
-                    SACCommonUtliltiesModule,
-                ],
+                imports: [FormsModule, SacFormDirective, SacTimeComponent, SACBootstrap4LayoutModule],
                 componentProperties: {
                     label: 'My Label',
                     value: new Date(0, 0, 1, 14, 33), // Month is Index and not Month Value
@@ -345,13 +339,7 @@ describe('SacTimeComponent', () => {
                 </sac-time>
             </form>`,
             {
-                declarations: [SacFormDirective],
-                imports: [
-                    FormsModule,
-                    SACBootstrap4DateTimeModule,
-                    SACBootstrap4LayoutModule,
-                    SACCommonUtliltiesModule,
-                ],
+                imports: [FormsModule, SacFormDirective, SacTimeComponent, SACBootstrap4LayoutModule],
                 componentProperties: {
                     label: 'My Label',
                     value: null, // Month is Index and not Month Value

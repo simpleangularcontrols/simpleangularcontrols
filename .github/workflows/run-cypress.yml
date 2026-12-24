@@ -30,6 +30,8 @@ jobs:
 
       - name: Setup mise
         uses: jdx/mise-action@v5
+        with:
+          working_directory: ch.jnetwork.sac-controls
 
       - name: Test
         run: dotnet run --project build/Build.csproj --target=test
